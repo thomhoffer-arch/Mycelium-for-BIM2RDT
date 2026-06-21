@@ -4,6 +4,9 @@
   "description": "Mycelium connector — BIM2RDT robot-ready site digital twin records",
   "type": "module",
   "main": "connector.mjs",
+  "bin": {
+    "bim2rdt-connector": "connector.mjs"
+  },
   "scripts": {
     "start": "node connector.mjs",
     "test": "node connector.mjs"

@@ -1,0 +1,64 @@
+{
+  "name": "bim2rdt-connector-desktop",
+  "version": "0.1.0",
+  "description": "BIM2RDT Mycelium connector — standalone desktop app",
+  "author": "Connective Spine",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "sync": "node -e \"require('fs').copyFileSync('../lib/run.mjs','core.mjs')\"",
+    "start": "npm run sync && electron .",
+    "dist": "npm run sync && electron-builder"
+  },
+  "dependencies": {
+    "mycelium-sdk": "^0.1.0"
+  },
+  "devDependencies": {
+    "electron": "^31.7.7",
+    "electron-builder": "^24.13.3"
+  },
+  "build": {
+    "appId": "org.connectivespine.bim2rdt",
+    "productName": "BIM2RDT Connector",
+    "asar": false,
+    "files": [
+      "main.js",
+      "preload.js",
+      "index.html",
+      "core.mjs",
+      "node_modules/**"
+    ],
+    "directories": {
+      "output": "dist"
+    },
+    "win": {
+      "target": [
+        "nsis"
+      ]
+    },
+    "nsis": {
+      "oneClick": true,
+      "perMachine": false,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.developer-tools"
+    },
+    "linux": {
+      "target": [
+        "AppImage"
+      ],
+      "category": "Development"
+    }
+  }
+}

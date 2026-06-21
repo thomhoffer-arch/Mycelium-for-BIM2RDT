@@ -1,0 +1,118 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; style-src 'self' 'unsafe-inline';" />
+    <title>BIM2RDT Connector</title>
+    <style>
+      :root { color-scheme: light dark; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: #0f1115;
+        color: #e6e8eb;
+      }
+      header {
+        padding: 20px 24px;
+        border-bottom: 1px solid #232733;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      header h1 { font-size: 18px; margin: 0; font-weight: 600; }
+      header p { margin: 0; color: #8b93a1; font-size: 13px; }
+      .grow { flex: 1; }
+      button {
+        background: #3b82f6;
+        color: #fff;
+        border: 0;
+        border-radius: 8px;
+        padding: 9px 16px;
+        font-size: 14px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:disabled { opacity: 0.5; cursor: default; }
+      main { padding: 20px 24px; }
+      .status {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        padding: 6px 12px;
+        border-radius: 999px;
+        font-weight: 600;
+        font-size: 13px;
+        margin-bottom: 16px;
+      }
+      .ok { background: rgba(34,197,94,0.15); color: #4ade80; }
+      .bad { background: rgba(239,68,68,0.15); color: #f87171; }
+      .muted { background: rgba(139,147,161,0.15); color: #8b93a1; }
+      .meta { color: #8b93a1; margin-bottom: 16px; font-size: 13px; }
+      pre {
+        background: #161a22;
+        border: 1px solid #232733;
+        border-radius: 10px;
+        padding: 16px;
+        overflow: auto;
+        max-height: 60vh;
+        font: 12.5px/1.6 "SF Mono", "Cascadia Code", Menlo, Consolas, monospace;
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div>
+        <h1>BIM2RDT Connector</h1>
+        <p>BIM → Robot-Ready Site Digital Twin · Connective Spine v0.1</p>
+      </div>
+      <div class="grow"></div>
+      <button id="run">Run connector</button>
+    </header>
+    <main>
+      <div id="status" class="status muted">Running…</div>
+      <div id="meta" class="meta"></div>
+      <pre id="output">Loading…</pre>
+    </main>
+    <script>
+      const btn = document.getElementById('run');
+      const statusEl = document.getElementById('status');
+      const metaEl = document.getElementById('meta');
+      const out = document.getElementById('output');
+
+      async function run() {
+        btn.disabled = true;
+        statusEl.className = 'status muted';
+        statusEl.textContent = 'Running…';
+        metaEl.textContent = '';
+        out.textContent = 'Loading…';
+        try {
+          const result = await window.bim2rdt.run();
+          if (result && result.error) {
+            statusEl.className = 'status bad';
+            statusEl.textContent = 'Error';
+            out.textContent = result.error;
+            return;
+          }
+          const ok = result.conformant;
+          statusEl.className = 'status ' + (ok ? 'ok' : 'bad');
+          statusEl.textContent = ok ? 'Conformant' : 'Not conformant';
+          const n = (result.records || []).length;
+          metaEl.textContent =
+            'source: ' + result.source + '  ·  ' + result.spineVersion +
+            '  ·  ' + n + ' record' + (n === 1 ? '' : 's');
+          out.textContent = JSON.stringify(result, null, 2);
+        } catch (err) {
+          statusEl.className = 'status bad';
+          statusEl.textContent = 'Error';
+          out.textContent = String((err && err.stack) || err);
+        } finally {
+          btn.disabled = false;
+        }
+      }
+
+      btn.addEventListener('click', run);
+      run();
+    </script>
+  </body>
+</html>

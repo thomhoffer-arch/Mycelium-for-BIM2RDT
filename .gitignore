@@ -1,1 +1,6 @@
 node_modules/
+
+# Desktop build outputs
+desktop/dist/
+# Generated at build time from lib/run.mjs (single source of truth)
+desktop/core.mjs
